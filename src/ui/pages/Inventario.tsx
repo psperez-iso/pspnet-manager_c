@@ -1,22 +1,21 @@
-import { repo } from '../../app/services';
+import { useState } from 'react';
+import { inventory } from '../../app/services';
 import { useLoad } from '../useLive';
+import { DevicesTab } from '../inventory/DevicesTab';
+import { NetworksTab } from '../inventory/NetworksTab';
 
 export function Inventario() {
-  const { data, error } = useLoad(async () => ({ devices: await repo.listDevices(), installations: await repo.listInstallations() }));
+  const { data, error, reload } = useLoad(() => inventory.snapshot());
+  const [tab, setTab] = useState<'dispositivos' | 'redes'>('dispositivos');
   if (error) return <div className="card error" role="alert">{error}</div>;
-  const name = (id: string) => data?.installations.find((i) => i.id === id)?.name ?? '—';
   return (
     <section>
       <h1>Inventario</h1>
-      {data && data.devices.length === 0 && <div className="card"><p>No hay dispositivos. El alta y edición de dispositivos llegará en la Fase 2; también se pueden recuperar con una copia de seguridad.</p></div>}
-      {data && data.devices.length > 0 && (
-        <table className="card">
-          <thead><tr><th>Nombre</th><th>Tipo</th><th>Instalación</th><th>Serie</th><th>Estado</th></tr></thead>
-          <tbody>{data.devices.map((d) => (
-            <tr key={d.id}><td>{d.name}</td><td>{d.type}</td><td>{name(d.installationId)}</td><td>{d.serial ?? '—'}</td><td>{d.hidden ? 'Oculto' : 'Visible'}</td></tr>
-          ))}</tbody>
-        </table>
-      )}
+      <div className="tabs" role="tablist">
+        <button role="tab" aria-selected={tab === 'dispositivos'} onClick={() => setTab('dispositivos')}>Dispositivos</button>
+        <button role="tab" aria-selected={tab === 'redes'} onClick={() => setTab('redes')}>Redes y VLAN</button>
+      </div>
+      {!data ? <p>Cargando…</p> : tab === 'dispositivos' ? <DevicesTab data={data} reload={reload} /> : <NetworksTab data={data} reload={reload} />}
     </section>
   );
 }

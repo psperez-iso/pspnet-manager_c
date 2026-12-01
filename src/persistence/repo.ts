@@ -6,6 +6,8 @@ import type {
 } from '../domain/types';
 import { TABLE_NAMES } from '../domain/types';
 import { selectChangeLogToPrune } from './retention';
+import { logChange } from './changeLog';
+import { formatIPv4, parseNetworkCidr } from '../domain/ipv4';
 
 const nowIso = () => new Date().toISOString();
 const uuid = () => globalThis.crypto.randomUUID();
@@ -26,9 +28,7 @@ export class Repo {
   constructor(readonly db: PspDb) {}
 
   private log(op: ChangeOp, entityType: string, summary: string, entityId?: string): Promise<unknown> {
-    const t = nowIso();
-    const e: ChangeLogEntry = { id: uuid(), createdAt: t, updatedAt: t, op, entityType, summary, ...(entityId ? { entityId } : {}) };
-    return this.db.changeLog.add(e);
+    return logChange(this.db, op, entityType, summary, entityId);
   }
 
   /** Crea los ajustes por defecto si no existen. Nunca sobrescribe. */
@@ -115,6 +115,21 @@ export class Repo {
   /** Solo se llama tras exportar/confirmar en la UI: nunca poda silenciosa. */
   async pruneChangeLog(ids: string[]): Promise<void> {
     await this.db.changeLog.bulkDelete(ids);
+  }
+
+  /** Reglas globales de color. Se validan antes de guardar. */
+  async setColorRules(rules: { cidr: string; color: string }[]): Promise<AppSettings> {
+    const seen = new Set<string>();
+    const clean = rules.map((r) => {
+      const c = parseNetworkCidr(r.cidr);
+      if (!c.ok) throw new Error(`Regla «${r.cidr}»: ${c.error}`);
+      if (!/^#[0-9a-fA-F]{6}$/.test(r.color)) throw new Error(`Regla «${r.cidr}»: el color debe tener formato #RRGGBB.`);
+      const cidr = `${formatIPv4(c.value.address)}/${c.value.prefix}`;
+      if (seen.has(cidr)) throw new Error(`La regla ${cidr} está repetida.`);
+      seen.add(cidr);
+      return { cidr, color: r.color };
+    });
+    return this.updateSettings({ networkColorRules: clean });
   }
 
   async noteRestore(summary: string): Promise<void> { await this.log('restaurar', 'backup', summary); }

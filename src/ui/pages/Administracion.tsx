@@ -8,6 +8,7 @@ import { restoreReplaceAll } from '../../persistence/backup/restore';
 import { classifyStorage, formatBytes } from '../../persistence/storageStatus';
 import type { StorageLevel } from '../../persistence/storageStatus';
 import { useLoad } from '../useLive';
+import { ColorRules, CustomFields } from './AdminInventario';
 
 const LEVEL_TEXT: Record<StorageLevel, string> = {
   desconocido: 'El navegador no informa del espacio disponible.', ok: 'Espacio suficiente.',
@@ -162,6 +163,8 @@ export function Administracion() {
     <section>
       <h1>Administración</h1>
       <Backups />
+      <ColorRules />
+      <CustomFields />
       <Almacenamiento />
       <Historial />
       <div className="card"><h2>Acerca de</h2><p>PSPnet Manager {APP_VERSION}. Esta aplicación no envía datos a ningún servidor: todo se guarda en este navegador.</p></div>

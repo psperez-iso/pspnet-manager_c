@@ -2,6 +2,9 @@
 
 App web estática y local-first en español. Los datos viven **solo en IndexedDB del navegador**; no hay backend, APIs ni telemetría. GitHub aloja únicamente el código.
 
+## Qué hay en la Fase 2
+Inventario completo: dispositivos (con VMs), interfaces físicas/virtuales, IP (local, adicional, NAT/corporativa, gestión) con validación IPv4/CIDR, redes y VLAN con colores por regla global, campos personalizados, búsqueda y filtros, y avisos de coherencia no bloqueantes. Ver `docs/FASE_2_CRITERIOS_ACEPTACION.md`.
+
 ## Qué hay en la Fase 1
 Shell de la app (sidebar, dashboard con cifras reales, tema claro/oscuro), base Dexie v1 con 14 tablas, alta/baja de instalaciones con borrado en cascada confirmado, **Administración**: copias de seguridad JSON (exportar / restaurar por reemplazo con copia previa descargada obligatoria), aviso de espacio y persistencia, retención del historial. El resto de secciones indican en qué fase llegarán (sin controles ficticios).
 
@@ -9,8 +12,8 @@ Shell de la app (sidebar, dashboard con cifras reales, tema claro/oscuro), base 
 | Comando | Qué hace |
 |---|---|
 | `npm run typecheck` | TypeScript estricto |
-| `npm test` | Vitest: dominio, Zod, backup/restore, Dexie sobre fake-indexeddb (28 pruebas) |
-| `npm run test:e2e` | Playwright contra el build de producción (8 pruebas) |
+| `npm test` | Vitest: dominio, Zod, backup/restore, Dexie e inventario sobre fake-indexeddb |
+| `npm run test:e2e` | Playwright contra el build de producción |
 
 ## Publicar sin instalar nada (solo con el navegador)
 1. Cree una cuenta u organización de GitHub **dedicada** a esta app (origen exclusivo, ver `docs/ADR-0002-despliegue-y-origen.md`) y un repositorio público.
