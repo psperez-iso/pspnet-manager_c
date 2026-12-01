@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+# Datos reales: NUNCA al repositorio
+private-fixtures/
+*.xlsx
+*.xls
+PSPnet_Backup_*.json
+*.pem
+.env*
+test-results/
+playwright-report/
+.vite/
